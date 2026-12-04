@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#003b32"><title>PK0007 Admin Demo</title>
+<style>
+:root{--bg:#062e29;--panel:#0b493e;--panel2:#0e5a4b;--gold:#ffd56a;--text:#f4fff9;--muted:#b6d7cd;--line:#ffffff20}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#032c27,#075443);color:var(--text);font-family:system-ui,Arial,sans-serif}
+header{padding:18px 22px;background:#022a25;display:flex;align-items:center;gap:12px;border-bottom:1px solid #caa64a66;position:sticky;top:0}
+.logo{font-size:27px;font-weight:950;color:var(--gold)}.logo span{color:white}.tag{font-size:11px;color:#2b2410;background:var(--gold);padding:5px 8px;border-radius:20px;font-weight:800}
+main{max-width:1150px;margin:auto;padding:24px 18px 60px}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{margin:0;font-size:28px}.muted{color:var(--muted);font-size:13px}
+.notice{margin:18px 0;padding:13px 15px;border:1px solid #e5bd5b;border-radius:13px;background:#6b4c122e;color:#ffe8a8}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0}.card,.panel{background:linear-gradient(145deg,#0d5a4a,#073c34);border:1px solid #8ccab055;border-radius:16px;padding:17px}.card small{color:var(--muted)}.num{font-size:27px;font-weight:900;color:var(--gold);margin-top:7px}
+.layout{display:grid;grid-template-columns:1.3fr .7fr;gap:15px}.panel h2{font-size:18px;margin:0 0 14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,select{background:#042f29;color:white;border:1px solid #7bb6a155;border-radius:9px;padding:10px;min-width:0}
+button{border:0;border-radius:9px;padding:9px 12px;font-weight:800;cursor:pointer}.gold{background:linear-gradient(#ffe58d,#f0b331);color:#342400}.ghost{background:#ffffff12;color:white;border:1px solid #ffffff2b}.danger{background:#743b35;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--gold)}.status{color:#b5f1cf}.smallbtn{padding:6px 8px;font-size:11px}
+.game-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}.switch{accent-color:#eac35c;width:18px;height:18px}
+.actions{display:grid;gap:10px}.actions button{width:100%;text-align:left}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+@media(max-width:480px){main{padding:18px 12px}.cards{gap:8px}.card{padding:13px}.num{font-size:22px}table{font-size:11px}th,td{padding:8px 4px}}
+</style></head>
+<body>
+<header><div class="logo">♛ PK<span>0007</span></div><span class="tag">ADMIN DEMO</span><span style="margin-left:auto" class="muted">Virtual coins only</span></header>
+<main>
+ <div class="topline"><div><h1>Admin Dashboard</h1><div class="muted">ڈیمو ایڈمن پینل — Demo control center</div></div><button class="gold" onclick="alert('Demo preview only. Connect secure server authentication before launch.')">Admin settings</button></div>
+ <div class="notice">⚠ Prototype only: sample users and coin balances are stored in this browser. No real accounts, payments, cash value, betting, or withdrawals.</div>
+ <section class="cards">
+  <div class="card"><small>Total demo users</small><div class="num" id="usersCount">1,284</div></div>
+  <div class="card"><small>Active today</small><div class="num">326</div></div>
+  <div class="card"><small>Demo coins in circulation</small><div class="num" id="coinTotal">8.4M</div></div>
+  <div class="card"><small>Games enabled</small><div class="num" id="gamesCount">6</div></div>
+ </section>
+ <div class="layout">
+  <section class="panel">
+   <h2>Users / صارفین</h2>
+   <div class="toolbar"><input id="search" placeholder="Search username…" oninput="renderUsers()"><select id="filter" onchange="renderUsers()"><option value="all">All users</option><option value="active">Active</option><option value="limited">Limited</option></select></div>
+   <div style="overflow:auto"><table><thead><tr><th>User</th><th>Status</th><th>Demo coins</th><th>Action</th></tr></thead><tbody id="userRows"></tbody></table></div>
+  </section>
+  <section class="panel">
+   <h2>Game controls / گیم کنٹرول</h2>
+   <div id="gameList"></div>
+   <h2 style="margin-top:22px">Quick actions</h2>
+   <div class="actions">
+    <button class="ghost" onclick="exportData()">⬇ Export demo report (CSV)</button>
+    <button class="ghost" onclick="resetDemo()">↻ Reset demo data</button>
+   </div>
+  </section>
+ </div>
+ <footer>PK0007 Admin Demo • Use a secure backend, role-based access and audit logs before any public deployment.</footer>
+</main>
+<script>
+const users=[
+ {name:'player_001',status:'active',coins:1250},{name:'guest_204',status:'active',coins:800},
+ {name:'gamer_778',status:'limited',coins:3200},{name:'player_419',status:'active',coins:540},
+ {name:'demo_user_9',status:'active',coins:1750},{name:'arcade_fan',status:'limited',coins:900}
+];
+const games=[{name:'Tap Target',on:true},{name:'Memory Match',on:true},{name:'Gem Puzzle',on:true},{name:'Space Dash',on:true},{name:'Color Blocks',on:true},{name:'Panda Pairs',on:true}];
+function renderUsers(){
+ const q=document.getElementById('search').value.toLowerCase(),f=document.getElementById('filter').value;
+ document.getElementById('userRows').innerHTML=users.filter(u=>u.name.includes(q)&&(f==='all'||u.status===f)).map((u,i)=>`<tr><td>${u.name}</td><td class="status">${u.status}</td><td>${u.coins.toLocaleString()}</td><td><button class="smallbtn ghost" onclick="adjust(${users.indexOf(u)})">Edit coins</button> <button class="smallbtn ${u.status==='active'?'danger':'gold'}" onclick="toggleUser(${users.indexOf(u)})">${u.status==='active'?'Limit':'Activate'}</button></td></tr>`).join('');
+}
+function renderGames(){
+ document.getElementById('gameList').innerHTML=games.map((g,i)=>`<div class="game-row"><div>${g.name}<div class="muted">${g.on?'Enabled':'Disabled'}</div></div><input class="switch" type="checkbox" ${g.on?'checked':''} aria-label="Toggle ${g.name}" onchange="games[${i}].on=this.checked;renderGames();document.getElementById('gamesCount').textContent=games.filter(x=>x.on).length"></div>`).join('');
+}
+function adjust(i){const v=prompt('Set demo-only virtual coin balance for '+users[i].name,users[i].coins);if(v===null)return;const n=Number(v);if(!Number.isInteger(n)||n<0||n>1000000){alert('Enter a whole number from 0 to 1,000,000.');return;}users[i].coins=n;renderUsers();}
+function toggleUser(i){users[i].status=users[i].status==='active'?'limited':'active';renderUsers();}
+function exportData(){const rows=[['username','status','demo_virtual_coins'],...users.map(u=>[u.name,u.status,u.coins])];const csv=rows.map(r=>r.join(',')).join('\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='pk0007-demo-users.csv';a.click();URL.revokeObjectURL(a.href);}
+function resetDemo(){if(confirm('Reset sample demo users and game settings?')){location.reload();}}
+renderUsers();renderGames();
+</script></body></html>
