@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS users (
+  id BIGSERIAL PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  display_name VARCHAR(40) NOT NULL DEFAULT 'Player',
+  coins INTEGER NOT NULL DEFAULT 100 CHECK (coins >= 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
